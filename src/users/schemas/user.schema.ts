@@ -12,10 +12,13 @@ export class UserDocument {
   email: string;
 
   @Prop({ required: true, trim: true })
-  jobTitle: string;
+  jobPosition: string;
 
   @Prop()
   picture?: string;
+
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserDocument);

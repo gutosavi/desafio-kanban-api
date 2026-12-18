@@ -3,7 +3,7 @@ export class User {
   firstName: string;
   lastName: string;
   email: string;
-  jobTitle: string;
+  jobPosition: string;
   picture?: string;
   createdAt: Date;
   updatedAt: Date;

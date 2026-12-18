@@ -1,29 +1,48 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { User } from './entities/user.entity.js';
 import { UsersRepository } from './repositories/users.repository.js';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+  async create(createUserDto: CreateUserDto): Promise<User> {
+    const newUser = {
+      firstName: createUserDto.firstName,
+      lastName: createUserDto.lastName,
+      email: createUserDto.email,
+      jobPosition: createUserDto.jobPosition,
+      picture: createUserDto.picture,
+    };
+
+    return await this.usersRepository.create(newUser);
   }
 
-  findAll() {
-    return `This action returns all users`;
+  async findAll(): Promise<User[]> {
+    return await this.usersRepository.findAll();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  async findOne(id: string): Promise<User> {
+    const user = await this.usersRepository.findOne(id);
+
+    if (!user) throw new NotFoundException('User not found.');
+
+    return user;
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
-  }
+  async update(id: string, updateUserDto: UpdateUserDto): Promise<User | null> {
+    const user = await this.usersRepository.findOne(id);
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+    if (!user) throw new NotFoundException('User not found.');
+
+    const updatedUser: User = {
+      ...user,
+      ...updateUserDto,
+      id,
+    };
+
+    return await this.usersRepository.update(updatedUser);
   }
 }

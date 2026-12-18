@@ -33,11 +33,11 @@ export class CreateUserDto {
   @IsNotEmpty()
   @MaxLength(100)
   @Transform(({ value }) => value.trim())
-  jobTitle: string;
+  jobPosition: string;
 
   @IsOptional()
   @IsString()
-  @IsUrl()
   @MaxLength(2048)
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   picture?: string;
 }
