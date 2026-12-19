@@ -1,132 +1,164 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Desafio Kanban API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST para a plataforma **Project Manager**, que gerencia usuários e tarefas de um quadro Kanban com três colunas: To Do, In Progress e Done.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Desenvolvida como Desafio 01 da Formação AWS TS + FullStack.
 
-## Description
+> **Status:** em desenvolvimento. O módulo de usuários está concluído; o módulo de tarefas está em andamento.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tecnologias
 
-## Project setup
+- Node.js 24
+- NestJS 12 (ES Modules)
+- MongoDB 8 com Mongoose
+- class-validator e class-transformer
+- Docker e Docker Compose
+
+## Como executar
+
+### Pré-requisitos
+
+- Docker e Docker Compose
+- Node.js 24 (apenas para desenvolvimento local)
+
+### Com Docker (API e banco)
 
 ```bash
-$ npm install
+docker compose up --build
 ```
 
-## Compile and run the project
+A API fica disponível em `http://localhost:3000`.
+
+### Em desenvolvimento (API local, banco no Docker)
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+cp .env.example .env
+npm install
+docker compose up -d mongo
+npm run start:dev
 ```
 
-## Run tests
+Não rode os dois modos ao mesmo tempo: ambos usam a porta 3000.
 
-```bash
-# unit tests
-$ npm run test
+## Variáveis de ambiente
 
-# e2e tests
-$ npm run test:e2e
+| Variável    | Descrição                       | Exemplo                                |
+| ----------- | ------------------------------- | -------------------------------------- |
+| `MONGO_URI` | String de conexão com o MongoDB | `mongodb://localhost:27018/kanban-api` |
 
-# test coverage
-$ npm run test:cov
+Dentro do Docker Compose, a API usa `mongodb://mongo:27017/kanban-api`, definida no próprio `docker-compose.yml`.
+
+## Portas
+
+| Serviço | Porta na máquina | Porta no container |
+| ------- | ---------------- | ------------------ |
+| API     | 3000             | 3000               |
+| MongoDB | 27018            | 27017              |
+
+A porta 27018 permite acessar o banco por ferramentas como o MongoDB Compass sem conflitar com uma instalação local do MongoDB.
+
+## Arquitetura
+
+Cada recurso é um módulo do NestJS organizado em camadas:
+
+- **Controller:** recebe a requisição HTTP e valida a entrada com DTOs.
+- **Service:** aplica as regras de negócio.
+- **Repository:** classe abstrata que define o acesso a dados. A implementação com MongoDB fica em uma classe separada, e o service depende apenas da abstração.
+- **Schema e entidade:** o schema descreve o documento no banco; a entidade descreve o objeto usado pela aplicação. O repositório converte um no outro.
+
+A validação é global (`ValidationPipe`), com `whitelist`, `forbidNonWhitelisted` e `transform`: campos que não estão no DTO são recusados.
+
+## Rotas
+
+### Usuários
+
+| Método | Rota         | Descrição               |
+| ------ | ------------ | ----------------------- |
+| POST   | `/users`     | Cadastra um usuário     |
+| GET    | `/users`     | Lista todos os usuários |
+| GET    | `/users/:id` | Consulta um usuário     |
+| PATCH  | `/users/:id` | Atualiza um usuário     |
+
+Exemplo de criação:
+
+```json
+{
+  "firstName": "Ana",
+  "lastName": "Souza",
+  "email": "ana@example.com",
+  "jobPosition": "Project Manager",
+  "picture": "https://example.com/ana.jpg"
+}
 ```
 
-## Deployment
+Respostas de erro:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+| Situação                               | Status |
+| -------------------------------------- | ------ |
+| Dados inválidos ou campo não permitido | 400    |
+| ID em formato inválido                 | 400    |
+| Usuário não encontrado                 | 404    |
+| E-mail já cadastrado                   | 409    |
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Tarefas (em desenvolvimento)
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+| Método | Rota                      | Descrição                                      |
+| ------ | ------------------------- | ---------------------------------------------- |
+| POST   | `/tasks`                  | Cria uma tarefa                                |
+| GET    | `/tasks`                  | Lista as tarefas                               |
+| GET    | `/tasks/:id`              | Consulta uma tarefa                            |
+| PATCH  | `/tasks/:id`              | Atualiza título, descrição, prioridade e datas |
+| DELETE | `/tasks/:id`              | Remove uma tarefa                              |
+| PATCH  | `/tasks/:id/status`       | Altera o status                                |
+| PATCH  | `/tasks/:id/progress`     | Atualiza o progresso                           |
+| POST   | `/tasks/:id/participants` | Associa usuários à tarefa                      |
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Modelo de dados
 
-## Observability
+### Usuário
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+| Campo                    | Tipo   | Regras                                  |
+| ------------------------ | ------ | --------------------------------------- |
+| `firstName`              | string | Obrigatório, até 50 caracteres          |
+| `lastName`               | string | Obrigatório, até 50 caracteres          |
+| `email`                  | string | Obrigatório, único, salvo em minúsculas |
+| `jobPosition`            | string | Obrigatório, até 100 caracteres         |
+| `picture`                | string | Opcional, URL                           |
+| `createdAt`, `updatedAt` | data   | Gerados pelo sistema                    |
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+### Tarefa
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+| Campo                    | Tipo            | Regras                                                   |
+| ------------------------ | --------------- | -------------------------------------------------------- |
+| `title`                  | string          | Obrigatório, até 100 caracteres                          |
+| `description`            | string          | Opcional, até 500 caracteres                             |
+| `status`                 | enum            | `TODO`, `IN_PROGRESS` ou `DONE`; sempre começa em `TODO` |
+| `priority`               | enum            | `LOW`, `MID` ou `HIGH`; obrigatório                      |
+| `progress`               | número          | De 0 a 100; começa em 0                                  |
+| `createdBy`              | ID de usuário   | Obrigatório                                              |
+| `participants`           | IDs de usuários | Pelo menos um, sem repetição                             |
+| `startDate`, `endDate`   | data            | Obrigatórios                                             |
+| `createdAt`, `updatedAt` | data            | Gerados pelo sistema                                     |
 
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Nas consultas, `createdBy` e `participants` são retornados com nome e foto do usuário.
 
-```bash
-$ npx @nestjs/observe link
-```
+## Decisões
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+- **Sem autenticação nem senha.** O desafio dispensa autenticação e pede apenas o cadastro de usuários pela API. A senha fica para uma etapa futura, para não guardar um dado sensível sem uso.
+- **Participantes e criador guardados por ID.** Se um usuário mudar a foto ou o nome, todas as tarefas exibem os dados atualizados.
+- **Toda tarefa começa em To Do**, conforme orientação do instrutor. O status só muda pela rota própria.
+- **O progresso começa em 0** e é atualizado manualmente, sem vínculo automático com o status.
+- **Status, progresso e participantes têm rotas próprias.** Cada regra fica em um único lugar, e o `PATCH /tasks/:id` não altera esses campos.
+- **Nome e sobrenome separados**, como no protótipo.
+- **E-mail repetido retorna 409 (Conflict)**, porque a requisição é válida, mas conflita com um registro existente.
 
-Or do it by hand:
+## Limitações conhecidas
 
-```bash
-$ npm install @nestjs/observe
-```
+Sem autenticação, qualquer cliente pode alterar dados de qualquer usuário ou criar tarefas em nome de outra pessoa. Isso é esperado neste desafio.
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+## Fora do escopo
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- Frontend
+- Autenticação
+- Comentários e subtarefas
+- Anexos e imagem de capa das tarefas
