@@ -7,18 +7,19 @@ import {
   IsUrl,
   MaxLength,
 } from 'class-validator';
+import { Trim } from '../../helpers/helper-trim.js';
 
 export class CreateUserDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  @Transform(({ value }) => value.trim())
+  @Trim()
   firstName: string;
 
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
-  @Transform(({ value }) => value.trim())
+  @Trim()
   lastName: string;
 
   @IsEmail()
