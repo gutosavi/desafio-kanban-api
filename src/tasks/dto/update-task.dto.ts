@@ -1,7 +1,6 @@
-import { OmitType } from '@nestjs/mapped-types';
+import { OmitType, PartialType } from '@nestjs/mapped-types';
 import { CreateTaskDto } from './create-task.dto.js';
 
-export class UpdateTaskDto extends OmitType(CreateTaskDto, [
-  'participants',
-  'createdBy',
-]) {}
+export class UpdateTaskDto extends PartialType(
+  OmitType(CreateTaskDto, ['createdBy', 'participants'] as const),
+) {}

@@ -32,7 +32,6 @@ export class TaskDocument {
     type: SchemaTypes.ObjectId,
     ref: 'UserDocument',
     required: true,
-    index: true,
   })
   createdBy: Types.ObjectId;
 
