@@ -33,8 +33,10 @@ export class TasksService {
 
     await this.usersService.findOne(createdBy);
 
+    const participantsIds = participants ?? [];
+
     await Promise.all(
-      participants.map((participantId) =>
+      participantsIds.map((participantId) =>
         this.usersService.findOne(participantId),
       ),
     );
@@ -46,7 +48,7 @@ export class TasksService {
       startDate: startDateObj,
       endDate: endDateObj,
       createdBy,
-      participants,
+      participants: participantsIds,
     });
   }
 

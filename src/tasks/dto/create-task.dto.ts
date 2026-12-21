@@ -1,5 +1,4 @@
 import {
-  ArrayNotEmpty,
   ArrayUnique,
   IsArray,
   IsDateString,
@@ -39,9 +38,9 @@ export class CreateTaskDto {
   @IsDateString()
   endDate: string;
 
+  @IsOptional()
   @IsArray()
-  @IsMongoId({ each: true })
   @ArrayUnique()
-  @ArrayNotEmpty()
-  participants: string[];
+  @IsMongoId({ each: true })
+  participants?: string[];
 }
