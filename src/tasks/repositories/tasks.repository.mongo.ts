@@ -1,5 +1,5 @@
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model, Query, Types } from 'mongoose';
 import { UserDocument } from '../../users/schemas/user.schema.js';
 import { Task, TaskUser } from '../entities/task.entity.js';
 import { TaskDocument } from '../schemas/task.schema.js';
@@ -51,11 +51,9 @@ export class TasksRepositoryMongo extends TasksRepository {
   }
 
   async findAll(): Promise<Task[]> {
-    const docs = await this.taskModel
-      .find()
-      .populate('createdBy', 'firstName lastName picture')
-      .populate('participants', 'firstName lastName picture')
-      .lean<PopulatedTask[]>();
+    const docs = await this.populateTask(
+      this.taskModel.find().lean<PopulatedTask[]>(),
+    );
 
     return docs.map((doc) => this.toDomain(doc));
   }
@@ -63,11 +61,9 @@ export class TasksRepositoryMongo extends TasksRepository {
   async findOne(id: string): Promise<Task | null> {
     if (!id || !Types.ObjectId.isValid(id)) return null;
 
-    const doc = await this.taskModel
-      .findById(id)
-      .populate('createdBy', 'firstName lastName picture')
-      .populate('participants', 'firstName lastName picture')
-      .lean<PopulatedTask>();
+    const doc = await this.populateTask(
+      this.taskModel.findById(id).lean<PopulatedTask>(),
+    );
 
     return doc ? this.toDomain(doc) : null;
   }
@@ -75,14 +71,14 @@ export class TasksRepositoryMongo extends TasksRepository {
   async update(id: string, task: UpdateTaskData): Promise<Task | null> {
     if (!id || !Types.ObjectId.isValid(id)) return null;
 
-    const updatedDoc = await this.taskModel
-      .findByIdAndUpdate(id, task, {
-        returnDocument: 'after',
-        runValidators: true,
-      })
-      .populate('createdBy', 'firstName lastName picture')
-      .populate('participants', 'firstName lastName picture')
-      .lean<PopulatedTask>();
+    const updatedDoc = await this.populateTask(
+      this.taskModel
+        .findByIdAndUpdate(id, task, {
+          returnDocument: 'after',
+          runValidators: true,
+        })
+        .lean<PopulatedTask>(),
+    );
 
     return updatedDoc ? this.toDomain(updatedDoc) : null;
   }
@@ -93,19 +89,19 @@ export class TasksRepositoryMongo extends TasksRepository {
   ): Promise<Task | null> {
     if (!id || !Types.ObjectId.isValid(id)) return null;
 
-    const updatedDoc = await this.taskModel
-      .findByIdAndUpdate(
-        id,
-        {
-          $addToSet: {
-            participants: { $each: participants },
+    const updatedDoc = await this.populateTask(
+      this.taskModel
+        .findByIdAndUpdate(
+          id,
+          {
+            $addToSet: {
+              participants: { $each: participants },
+            },
           },
-        },
-        { returnDocument: 'after', runValidators: true },
-      )
-      .populate('createdBy', 'firstName lastName picture')
-      .populate('participants', 'firstName lastName picture')
-      .lean<PopulatedTask>();
+          { returnDocument: 'after', runValidators: true },
+        )
+        .lean<PopulatedTask>(),
+    );
 
     return updatedDoc ? this.toDomain(updatedDoc) : null;
   }
@@ -113,9 +109,9 @@ export class TasksRepositoryMongo extends TasksRepository {
   async delete(id: string): Promise<Task | null> {
     if (!id || !Types.ObjectId.isValid(id)) return null;
 
-    const result = await this.taskModel
-      .findByIdAndDelete(id)
-      .lean<PopulatedTask>();
+    const result = await this.populateTask(
+      this.taskModel.findByIdAndDelete(id),
+    ).lean<PopulatedTask>();
 
     return result ? this.toDomain(result) : null;
   }
@@ -144,5 +140,11 @@ export class TasksRepositoryMongo extends TasksRepository {
       createdAt: doc.createdAt,
       updatedAt: doc.updatedAt,
     };
+  }
+
+  private populateTask<T, DocType>(query: Query<T, DocType>) {
+    return query
+      .populate('createdBy', 'firstName lastName picture')
+      .populate('participants', 'firstName lastName picture');
   }
 }
