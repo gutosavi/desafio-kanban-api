@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
+import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { Task } from './entities/task.entity.js';
 import {
@@ -15,7 +16,7 @@ export class TasksService {
     private readonly usersService: UsersService,
   ) {}
 
-  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+  async create(dto: CreateTaskDto): Promise<Task> {
     const {
       title,
       description,
@@ -24,7 +25,7 @@ export class TasksService {
       endDate,
       createdBy,
       participants,
-    } = createTaskDto;
+    } = dto;
 
     const startDateObj = new Date(startDate);
     const endDateObj = new Date(endDate);
@@ -60,11 +61,11 @@ export class TasksService {
     return task;
   }
 
-  async update(id: string, updateTaskDto: UpdateTaskDto): Promise<Task | null> {
+  async update(id: string, dto: UpdateTaskDto): Promise<Task | null> {
     const task = await this.tasksRepository.findOne(id);
     if (!task) throw new NotFoundException(`Task with ID ${id} not found`);
 
-    const { startDate, endDate, ...rest } = updateTaskDto;
+    const { startDate, endDate, ...rest } = dto;
 
     const data: UpdateTaskData = {
       ...rest,
@@ -73,6 +74,15 @@ export class TasksService {
     };
 
     return this.tasksRepository.update(id, data);
+  }
+
+  async updateStatus(
+    id: string,
+    dto: UpdateTaskStatusDto,
+  ): Promise<Task | null> {
+    return this.tasksRepository.update(id, {
+      status: dto.status,
+    });
   }
 
   async remove(id: string): Promise<boolean | null> {
