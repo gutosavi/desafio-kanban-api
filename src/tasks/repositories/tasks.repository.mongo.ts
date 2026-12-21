@@ -33,13 +33,21 @@ export class TasksRepositoryMongo extends TasksRepository {
   async create(task: CreateTaskData): Promise<Task> {
     const created = await this.taskModel.create(task);
 
-    const createdTask = await this.findOne(created._id.toString());
+    const populated = await created.populate<{
+      createdBy: PopulatedUser;
+      participants: PopulatedUser[];
+    }>([
+      { path: 'createdBy', select: 'firstName lastName picture' },
+      { path: 'participants', select: 'firstName lastName picture' },
+    ]);
 
-    if (!createdTask) {
-      throw new Error(`Task ID ${created._id} not found after creation.`);
-    }
+    const populatedTask: PopulatedTask = {
+      ...created.toObject(),
+      createdBy: populated.createdBy,
+      participants: populated.participants,
+    };
 
-    return createdTask;
+    return this.toDomain(populatedTask);
   }
 
   async findAll(): Promise<Task[]> {
@@ -102,10 +110,11 @@ export class TasksRepositoryMongo extends TasksRepository {
     return updatedDoc ? this.toDomain(updatedDoc) : null;
   }
 
-  async delete(id: string): Promise<boolean | null> {
-    if (!id || !Types.ObjectId.isValid(id)) return null;
-    const doc = await this.taskModel.findByIdAndDelete(id);
-    return !!doc;
+  async delete(id: string): Promise<Task | null> {
+    const result = await this.taskModel
+      .findByIdAndDelete(id)
+      .lean<PopulatedTask>();
+    return result ? this.toDomain(result) : null;
   }
 
   private toTaskUser(user: PopulatedUser): TaskUser {

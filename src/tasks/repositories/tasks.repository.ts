@@ -5,7 +5,7 @@ export abstract class TasksRepository {
   abstract findAll(): Promise<Task[]>;
   abstract findOne(id: string): Promise<Task | null>;
   abstract update(id: string, task: UpdateTaskData): Promise<Task | null>;
-  abstract delete(id: string): Promise<boolean | null>;
+  abstract delete(id: string): Promise<Task | null>;
   abstract addParticipants(
     id: string,
     participants: string[],

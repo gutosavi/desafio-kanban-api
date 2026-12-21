@@ -62,7 +62,7 @@ export class TasksService {
   }
 
   async update(id: string, dto: UpdateTaskDto): Promise<Task | null> {
-    const task = await this.tasksRepository.findOne(id);
+    const task = await this.findOne(id);
     if (!task) throw new NotFoundException(`Task with ID ${id} not found`);
 
     const { startDate, endDate, ...rest } = dto;
@@ -102,10 +102,11 @@ export class TasksService {
     return this.tasksRepository.addParticipants(id, uniqueParticipants);
   }
 
-  async remove(id: string): Promise<boolean | null> {
-    const task = await this.tasksRepository.findOne(id);
-    if (!task) throw new NotFoundException(`Task with ID ${id} not found`);
-
-    return this.tasksRepository.delete(id);
+  async remove(id: string): Promise<Task> {
+    const deleted = await this.tasksRepository.delete(id);
+    if (!deleted) {
+      throw new NotFoundException(`Task with ID ${id} not found`);
+    }
+    return deleted;
   }
 }
