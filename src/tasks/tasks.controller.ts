@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { AddParticipantsDto } from './dto/add-participants.dto.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
+import { UpdateProgressDto } from './dto/update-progress.dto.js';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
@@ -38,16 +39,18 @@ export class TasksController {
   }
 
   @Patch(':id/status')
-  updateStatus(
-    @Param('id') id: string,
-    @Body() updateTaskStatusDto: UpdateTaskStatusDto,
-  ) {
-    return this.tasksService.updateStatus(id, updateTaskStatusDto);
+  updateStatus(@Param('id') id: string, @Body() dto: UpdateTaskStatusDto) {
+    return this.tasksService.updateStatus(id, dto);
   }
 
   @Patch(':id/participants')
   addParticipants(@Param('id') id: string, @Body() dto: AddParticipantsDto) {
     return this.tasksService.addParticipants(id, dto.participants);
+  }
+
+  @Patch(':id/progress')
+  updateProgress(@Param('id') id: string, @Body() dto: UpdateProgressDto) {
+    return this.tasksService.updateProgress(id, dto);
   }
 
   @Delete(':id')

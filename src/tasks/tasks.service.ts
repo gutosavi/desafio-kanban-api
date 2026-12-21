@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UsersService } from '../users/users.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
+import { UpdateProgressDto } from './dto/update-progress.dto.js';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { Task } from './entities/task.entity.js';
@@ -53,7 +54,7 @@ export class TasksService {
     return this.tasksRepository.findAll();
   }
 
-  async findOne(id: string): Promise<Task | null> {
+  async findOne(id: string): Promise<Task> {
     const task = await this.tasksRepository.findOne(id);
 
     if (!task) throw new NotFoundException(`Task with ID ${id} not found`);
@@ -61,9 +62,8 @@ export class TasksService {
     return task;
   }
 
-  async update(id: string, dto: UpdateTaskDto): Promise<Task | null> {
-    const task = await this.findOne(id);
-    if (!task) throw new NotFoundException(`Task with ID ${id} not found`);
+  async update(id: string, dto: UpdateTaskDto): Promise<Task> {
+    await this.findOne(id);
 
     const { startDate, endDate, ...rest } = dto;
 
@@ -73,16 +73,20 @@ export class TasksService {
       ...(endDate && { endDate: new Date(endDate) }),
     };
 
-    return this.tasksRepository.update(id, data);
+    const updated = await this.tasksRepository.update(id, data);
+    if (!updated) throw new NotFoundException(`Task with ID ${id} not found`);
+
+    return updated;
   }
 
-  async updateStatus(
-    id: string,
-    dto: UpdateTaskStatusDto,
-  ): Promise<Task | null> {
-    return this.tasksRepository.update(id, {
+  async updateStatus(id: string, dto: UpdateTaskStatusDto): Promise<Task> {
+    const task = await this.tasksRepository.update(id, {
       status: dto.status,
     });
+
+    if (!task) throw new NotFoundException(`Task with ID ${id} not found`);
+
+    return task;
   }
 
   async addParticipants(
@@ -91,22 +95,29 @@ export class TasksService {
   ): Promise<Task | null> {
     await this.findOne(id);
 
-    const uniqueParticipants = [...new Set(participants)];
-
     await Promise.all(
-      uniqueParticipants.map((participantsId) =>
+      participants.map((participantsId) =>
         this.usersService.findOne(participantsId),
       ),
     );
 
-    return this.tasksRepository.addParticipants(id, uniqueParticipants);
+    return this.tasksRepository.addParticipants(id, participants);
+  }
+
+  async updateProgress(id: string, dto: UpdateProgressDto): Promise<Task> {
+    const task = await this.tasksRepository.update(id, {
+      progress: dto.progress,
+    });
+
+    if (!task) throw new NotFoundException(`Task with ID ${id} not found`);
+
+    return task;
   }
 
   async remove(id: string): Promise<Task> {
     const deleted = await this.tasksRepository.delete(id);
-    if (!deleted) {
-      throw new NotFoundException(`Task with ID ${id} not found`);
-    }
+    if (!deleted) throw new NotFoundException(`Task with ID ${id} not found`);
+
     return deleted;
   }
 }

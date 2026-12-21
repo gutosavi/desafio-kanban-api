@@ -111,9 +111,12 @@ export class TasksRepositoryMongo extends TasksRepository {
   }
 
   async delete(id: string): Promise<Task | null> {
+    if (!id || !Types.ObjectId.isValid(id)) return null;
+
     const result = await this.taskModel
       .findByIdAndDelete(id)
       .lean<PopulatedTask>();
+
     return result ? this.toDomain(result) : null;
   }
 
