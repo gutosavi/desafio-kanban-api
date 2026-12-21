@@ -85,6 +85,23 @@ export class TasksService {
     });
   }
 
+  async addParticipants(
+    id: string,
+    participants: string[],
+  ): Promise<Task | null> {
+    await this.findOne(id);
+
+    const uniqueParticipants = [...new Set(participants)];
+
+    await Promise.all(
+      uniqueParticipants.map((participantsId) =>
+        this.usersService.findOne(participantsId),
+      ),
+    );
+
+    return this.tasksRepository.addParticipants(id, uniqueParticipants);
+  }
+
   async remove(id: string): Promise<boolean | null> {
     const task = await this.tasksRepository.findOne(id);
     if (!task) throw new NotFoundException(`Task with ID ${id} not found`);

@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { AddParticipantsDto } from './dto/add-participants.dto.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
@@ -42,6 +43,11 @@ export class TasksController {
     @Body() updateTaskStatusDto: UpdateTaskStatusDto,
   ) {
     return this.tasksService.updateStatus(id, updateTaskStatusDto);
+  }
+
+  @Patch(':id/participants')
+  addParticipants(@Param('id') id: string, @Body() dto: AddParticipantsDto) {
+    return this.tasksService.addParticipants(id, dto.participants);
   }
 
   @Delete(':id')

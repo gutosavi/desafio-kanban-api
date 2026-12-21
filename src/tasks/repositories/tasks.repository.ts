@@ -6,6 +6,10 @@ export abstract class TasksRepository {
   abstract findOne(id: string): Promise<Task | null>;
   abstract update(id: string, task: UpdateTaskData): Promise<Task | null>;
   abstract delete(id: string): Promise<boolean | null>;
+  abstract addParticipants(
+    id: string,
+    participants: string[],
+  ): Promise<Task | null>;
 }
 
 export type CreateTaskData = Omit<

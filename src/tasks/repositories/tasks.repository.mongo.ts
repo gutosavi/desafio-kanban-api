@@ -79,6 +79,29 @@ export class TasksRepositoryMongo extends TasksRepository {
     return updatedDoc ? this.toDomain(updatedDoc) : null;
   }
 
+  async addParticipants(
+    id: string,
+    participants: string[],
+  ): Promise<Task | null> {
+    if (!id || !Types.ObjectId.isValid(id)) return null;
+
+    const updatedDoc = await this.taskModel
+      .findByIdAndUpdate(
+        id,
+        {
+          $addToSet: {
+            participants: { $each: participants },
+          },
+        },
+        { returnDocument: 'after', runValidators: true },
+      )
+      .populate('createdBy', 'firstName lastName picture')
+      .populate('participants', 'firstName lastName picture')
+      .lean<PopulatedTask>();
+
+    return updatedDoc ? this.toDomain(updatedDoc) : null;
+  }
+
   async delete(id: string): Promise<boolean | null> {
     if (!id || !Types.ObjectId.isValid(id)) return null;
     const doc = await this.taskModel.findByIdAndDelete(id);
