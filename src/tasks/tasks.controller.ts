@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -43,7 +44,8 @@ export class TasksController {
     return this.tasksService.updateStatus(id, dto);
   }
 
-  @Patch(':id/participants')
+  @Post(':id/participants')
+  @HttpCode(200)
   addParticipants(@Param('id') id: string, @Body() dto: AddParticipantsDto) {
     return this.tasksService.addParticipants(id, dto.participants);
   }
