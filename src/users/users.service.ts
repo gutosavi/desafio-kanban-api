@@ -48,4 +48,18 @@ export class UsersService {
 
     return updated;
   }
+
+  async assertUsersExist(ids: string[]): Promise<void> {
+    const uniqueIds = [...new Set(ids)];
+    const users = await this.usersRepository.findManyByIds(uniqueIds);
+
+    const foundIds = new Set(users.map((user) => user.id));
+    const missingIds = uniqueIds.filter((id) => !foundIds.has(id));
+
+    if (missingIds.length > 0) {
+      throw new NotFoundException(
+        `Users not found for IDs: ${missingIds.join(', ')}`,
+      );
+    }
+  }
 }

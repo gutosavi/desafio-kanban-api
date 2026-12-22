@@ -40,11 +40,7 @@ export class TasksService {
     await this.usersService.findOne(createdBy);
 
     const participantsIds = participants ?? [];
-    await Promise.all(
-      participantsIds.map((participantId) =>
-        this.usersService.findOne(participantId),
-      ),
-    );
+    await this.usersService.assertUsersExist([createdBy, ...participantsIds]);
 
     return this.tasksRepository.create({
       title,
@@ -104,11 +100,7 @@ export class TasksService {
   async addParticipants(id: string, participants: string[]): Promise<Task> {
     await this.findOne(id);
 
-    await Promise.all(
-      participants.map((participantsId) =>
-        this.usersService.findOne(participantsId),
-      ),
-    );
+    await this.usersService.assertUsersExist(participants);
 
     const updated = await this.tasksRepository.addParticipants(
       id,

@@ -64,6 +64,11 @@ export class UsersRepositoryMongo extends UsersRepository {
     return docs.map((doc) => this.toDomain(doc));
   }
 
+  async findManyByIds(userIds: string[]): Promise<User[]> {
+    const docs = await this.userModel.find({ _id: { $in: userIds } });
+    return docs.map((doc) => this.toDomain(doc));
+  }
+
   private toDomain(doc: UserDocumentObject): User {
     return {
       id: doc._id.toString(),
