@@ -32,7 +32,7 @@ export class UsersService {
     return user;
   }
 
-  async update(id: string, updateUserDto: UpdateUserDto): Promise<User | null> {
+  async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
     const user = await this.usersRepository.findOne(id);
 
     if (!user) throw new NotFoundException('User not found.');
@@ -43,6 +43,9 @@ export class UsersService {
       id,
     };
 
-    return await this.usersRepository.update(updatedUser);
+    const updated = await this.usersRepository.update(updatedUser);
+    if (!updated) throw new NotFoundException('User not found.');
+
+    return updated;
   }
 }

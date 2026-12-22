@@ -28,7 +28,7 @@ export class UsersController {
   update(
     @Param('id', ParseObjectIdPipe) id: string,
     @Body() updateUserDto: UpdateUserDto,
-  ): Promise<User | null> {
+  ): Promise<User> {
     return this.usersService.update(id, updateUserDto);
   }
 }
