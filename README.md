@@ -4,7 +4,7 @@ API REST para a plataforma **Project Manager**, que gerencia usuários e tarefas
 
 Desenvolvida como Desafio 01 da Formação AWS TS + FullStack.
 
-> **Status:** em desenvolvimento. O módulo de usuários está concluído; o módulo de tarefas está em andamento.
+> **Status:** concluído.
 
 ## Tecnologias
 
@@ -100,7 +100,7 @@ Respostas de erro:
 | Usuário não encontrado                 | 404    |
 | E-mail já cadastrado                   | 409    |
 
-### Tarefas (em desenvolvimento)
+### Tarefas
 
 | Método | Rota                      | Descrição                                      |
 | ------ | ------------------------- | ---------------------------------------------- |
@@ -112,6 +112,17 @@ Respostas de erro:
 | PATCH  | `/tasks/:id/status`       | Altera o status                                |
 | PATCH  | `/tasks/:id/progress`     | Atualiza o progresso                           |
 | POST   | `/tasks/:id/participants` | Associa usuários à tarefa                      |
+
+Respostas de erro:
+
+| Situação                                  | Status |
+| ----------------------------------------- | ------ |
+| Dados inválidos ou campo não permitido    | 400    |
+| ID em formato inválido                    | 400    |
+| Data de término anterior à data de início | 400    |
+| Lista vazia ao associar participantes     | 400    |
+| Tarefa não encontrada                     | 404    |
+| Criador ou participante não encontrado    | 404    |
 
 ## Modelo de dados
 
@@ -136,7 +147,7 @@ Respostas de erro:
 | `priority`               | enum            | `LOW`, `MID` ou `HIGH`; obrigatório                      |
 | `progress`               | número          | De 0 a 100; começa em 0                                  |
 | `createdBy`              | ID de usuário   | Obrigatório                                              |
-| `participants`           | IDs de usuários | Pelo menos um, sem repetição                             |
+| `participants`           | IDs de usuários | Opcional, sem repetição                                  |
 | `startDate`, `endDate`   | data            | Obrigatórios                                             |
 | `createdAt`, `updatedAt` | data            | Gerados pelo sistema                                     |
 
@@ -151,10 +162,12 @@ Nas consultas, `createdBy` e `participants` são retornados com nome e foto do u
 - **Status, progresso e participantes têm rotas próprias.** Cada regra fica em um único lugar, e o `PATCH /tasks/:id` não altera esses campos.
 - **Nome e sobrenome separados**, como no protótipo.
 - **E-mail repetido retorna 409 (Conflict)**, porque a requisição é válida, mas conflita com um registro existente.
+- **Regra das datas**, com 400 quando o término vem antes do início.
+- **Status da rota de participantes** responde 200, pois a rota atualiza a tarefa sem criar um recurso novo.
 
 ## Limitações conhecidas
 
-Sem autenticação, qualquer cliente pode alterar dados de qualquer usuário ou criar tarefas em nome de outra pessoa. Isso é esperado neste desafio.
+Sem autenticação, qualquer cliente pode alterar dados de qualquer usuário ou criar tarefas em nome de outra pessoa. Isso é o esperado neste desafio.
 
 ## Fora do escopo
 
