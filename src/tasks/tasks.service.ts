@@ -101,10 +101,7 @@ export class TasksService {
     return task;
   }
 
-  async addParticipants(
-    id: string,
-    participants: string[],
-  ): Promise<Task | null> {
+  async addParticipants(id: string, participants: string[]): Promise<Task> {
     await this.findOne(id);
 
     await Promise.all(
@@ -113,7 +110,13 @@ export class TasksService {
       ),
     );
 
-    return this.tasksRepository.addParticipants(id, participants);
+    const updated = await this.tasksRepository.addParticipants(
+      id,
+      participants,
+    );
+    if (!updated) throw new NotFoundException(`Task with ID ${id} not found`);
+
+    return updated;
   }
 
   async updateProgress(id: string, dto: UpdateProgressDto): Promise<Task> {
