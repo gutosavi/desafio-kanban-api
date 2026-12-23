@@ -87,7 +87,7 @@ Exemplo de criação:
   "lastName": "Souza",
   "email": "ana@example.com",
   "jobPosition": "Project Manager",
-  "picture": "https://example.com/ana.jpg"
+  "picture": "https://example.com/ana.jpg" // opcional
 }
 ```
 
@@ -112,6 +112,20 @@ Respostas de erro:
 | PATCH  | `/tasks/:id/status`       | Altera o status                                |
 | PATCH  | `/tasks/:id/progress`     | Atualiza o progresso                           |
 | POST   | `/tasks/:id/participants` | Associa usuários à tarefa                      |
+
+Exemplo de criação:
+
+```json
+{
+  "title": "Tarefa 1",
+  "description": "Primeira tarefa", // opcional
+  "priority": "HIGH",
+  "createdBy": "000000000000000000000001",
+  "startDate": "2024-12-23T00:00:00+00:00",
+  "endDate": "2024-12-27T00:00:00+00:00",
+  "participants": ["000000000000000000000002"] // opcional
+}
+```
 
 Respostas de erro:
 
@@ -168,10 +182,3 @@ Nas consultas, `createdBy` e `participants` são retornados com nome e foto do u
 ## Limitações conhecidas
 
 Sem autenticação, qualquer cliente pode alterar dados de qualquer usuário ou criar tarefas em nome de outra pessoa. Isso é o esperado neste desafio.
-
-## Fora do escopo
-
-- Frontend
-- Autenticação
-- Comentários e subtarefas
-- Anexos e imagem de capa das tarefas
