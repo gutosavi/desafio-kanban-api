@@ -87,7 +87,7 @@ Exemplo de criação:
   "lastName": "Souza",
   "email": "ana@example.com",
   "jobPosition": "Project Manager",
-  "picture": "https://example.com/ana.jpg" // opcional
+  "picture": "https://example.com/ana.jpg"
 }
 ```
 
@@ -118,12 +118,12 @@ Exemplo de criação:
 ```json
 {
   "title": "Tarefa 1",
-  "description": "Primeira tarefa", // opcional
+  "description": "Primeira tarefa",
   "priority": "HIGH",
-  "createdBy": "000000000000000000000001",
-  "startDate": "2024-12-23T00:00:00+00:00",
-  "endDate": "2024-12-27T00:00:00+00:00",
-  "participants": ["000000000000000000000002"] // opcional
+  "createdBy": "6b2baabf45334e01701ad0e01",
+  "startDate": "2026-12-23T00:00:00+00:00",
+  "endDate": "2026-12-27T00:00:00+00:00",
+  "participants": ["6b29685d0d427b35e971ce8f"]
 }
 ```
 
